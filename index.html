@@ -2097,6 +2097,7 @@ function materialForRender(index=engineIndex(),img=stoneEl){
 }
 </script><script>'use strict';
 const stage=document.querySelector('#stage'), eye=document.querySelector('#eye'), feature=document.querySelector('#featureHit'), filter=document.querySelector('#filter'), area=document.querySelector('#stoneArea'), motion=document.querySelector('#stoneMotion'), announcement=document.querySelector('#announcement');
+const skipWebKitGlassMotion=()=>CSS.supports('zoom','1')&&CSS.supports('-webkit-backdrop-filter','blur(1px)')&&matchMedia('(hover:none) and (pointer:coarse) and (min-width:768px)').matches;
 let mode='home', fit=1, pose={x:0,y:0,zoom:1,angle:0}, liftTimer=0, resetTimer=0, lastTap=0, gesture=null;const points=new Map();
 let sceneWidth=DESIGN.width;function resize(){const w=innerWidth,h=innerHeight;fit=Math.min(w/DESIGN.width,h/DESIGN.height);sceneWidth=Math.max(DESIGN.width,w/fit);stage.style.setProperty('--fit',fit);stage.style.setProperty('--scene-width',sceneWidth+'px');}window.addEventListener('resize',resize);resize();
 // Reuse the exact scene artwork without sampling moving layers.
@@ -2514,7 +2515,7 @@ function neckAt(x){
  navButtons.forEach((b,i)=>{if(i===index)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  cancelAnimationFrame(navFrame);
  const from=navX,to=navSlots[index],sx0=navSX,sy0=navSY,dist=Math.abs(to-from);
- if(instant||dist<.1||matchMedia('(prefers-reduced-motion: reduce)').matches){changePage();paintNav(to);if(syncPage&&index!==0&&index!==1&&index!==3&&index!==4)showNotice(destination);return;}
+ if(instant||dist<.1||matchMedia('(prefers-reduced-motion: reduce)').matches||skipWebKitGlassMotion()){changePage();paintNav(to);if(syncPage&&index!==0&&index!==1&&index!==3&&index!==4)showNotice(destination);return;}
  /* Page commits immediately, pigment settles independently. */
  // V36: distance-adaptive timing. Preserve V35 for one slot, then
  // shorten travel by 40ms per additional slot, retaining the same settle.
@@ -4120,8 +4121,6 @@ const st=document.getElementById('stage'),a=document.getElementById('analysisUI'
 const M=window.xeraMotion,$=id=>document.getElementById(id),q=sel=>document.querySelector(sel),all=sel=>[...document.querySelectorAll(sel)];
 let last='',running=new Set(),pending=0,previousNodes=new Set();
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Avoid translating glass layers during route entrances on touch-tablet WebKit.
-const skipWebKitGlassMotion=()=>CSS.supports('zoom','1')&&CSS.supports('-webkit-backdrop-filter','blur(1px)')&&matchMedia('(hover:none) and (pointer:coarse) and (min-width:768px)').matches;
 const entryEase='cubic-bezier(.22,.76,.24,1)';
 const frames=()=>[{offset:0,translate:'0 36px',easing:entryEase},{offset:.76,translate:'0 -1.5px',easing:entryEase},{offset:1,translate:'0 0px'}];
 function cancel(){for(const x of [...running])if(x.id==='xera-route-rise'){x.cancel();running.delete(x);}}
