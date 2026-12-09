@@ -4120,12 +4120,14 @@ const st=document.getElementById('stage'),a=document.getElementById('analysisUI'
 const M=window.xeraMotion,$=id=>document.getElementById(id),q=sel=>document.querySelector(sel),all=sel=>[...document.querySelectorAll(sel)];
 let last='',running=new Set(),pending=0,previousNodes=new Set();
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Avoid translating glass layers during route entrances on touch-tablet WebKit.
+const skipWebKitGlassMotion=()=>CSS.supports('zoom','1')&&CSS.supports('-webkit-backdrop-filter','blur(1px)')&&matchMedia('(hover:none) and (pointer:coarse) and (min-width:768px)').matches;
 const entryEase='cubic-bezier(.22,.76,.24,1)';
 const frames=()=>[{offset:0,translate:'0 36px',easing:entryEase},{offset:.76,translate:'0 -1.5px',easing:entryEase},{offset:1,translate:'0 0px'}];
 function cancel(){for(const x of [...running])if(x.id==='xera-route-rise'){x.cancel();running.delete(x);}}
 function route(){if(st.dataset.reconstruct==='true')return 'Reconstruct';if(st.dataset.scan==='true')return 'Scan';if(st.dataset.analysis==='true')return 'Analysis:'+a.dataset.tab;return st.dataset.nav+':'+(st.dataset.nav==='Home'?(st.dataset.homeTab||'Overview')+':'+st.dataset.mode:st.dataset.nav==='Explore'?(e.dataset.tab||'Map')+':'+(e.dataset.geoSelect||'false')+':'+(e.dataset.geoExpanded||'false'):st.dataset.nav==='Archive'?(st.dataset.archiveSelected||'false'):'');}
 function visible(el){if(!el||el.closest('[hidden]')||!el.getClientRects().length)return false;for(let p=el;p&&p!==st;p=p.parentElement){const c=getComputedStyle(p);if(c.visibility==='hidden'||c.display==='none')return false;}return true;}
-function play(el,id='xera-route-rise',clock=null){if(!visible(el)||reduced())return;const x=el.animate(frames(),{duration:M.large,easing:'linear',fill:'none',composite:'add'});x.id=id;if(clock!==null)x.startTime=clock;running.add(x);x.onfinish=x.oncancel=()=>running.delete(x);return x;}
+function play(el,id='xera-route-rise',clock=null){if(!visible(el)||reduced()||skipWebKitGlassMotion())return;const x=el.animate(frames(),{duration:M.large,easing:'linear',fill:'none',composite:'add'});x.id=id;if(clock!==null)x.startTime=clock;running.add(x);x.onfinish=x.oncancel=()=>running.delete(x);return x;}
 // A sheet's detent belongs to its screen, not to the route entrance. A
 // newly entered screen must not also animate from a stale detent.
 const sheetSelector='#archiveSheet,#xeGeoSheet,#xeFindSheet,#xeGeoPlace,.xa-summary-sheet,.xa-origin-sheet';
