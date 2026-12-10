@@ -1392,6 +1392,20 @@ st.animation.onfinish=()=>{if(states.get(el)!==st)return;el.hidden=!open;st.anim
 #analysisUI .xa-body{letter-spacing:0}
 #stage[data-input=pointer] :is(button,[role=button],[role=slider],[tabindex]):focus-visible{outline:none!important;box-shadow:none}
 @media(prefers-reduced-motion:reduce){#exploreUI #xePositionLayer .xe-position-marker svg>circle:first-child{transition:none}}
+</style><style id="ipad-webkit-glass">
+@supports (zoom:1) and (-webkit-backdrop-filter:blur(1px)) {
+  @media (hover:none) and (pointer:coarse) and (min-width:768px) {
+    /* Keep the 402x874 layout while avoiding transformed glass layers in iPad Safari. */
+    #stage {
+      left:50%;
+      top:50%;
+      margin-left:-201px;
+      margin-top:-437px;
+      transform:none;
+      zoom:var(--fit);
+    }
+  }
+}
 </style></head>
 <body><main id="viewport" aria-label="xera exhibition prototype"><section id="stage" data-mode="home" aria-label="Home">
 <div class="background"></div><div class="scene-shade" aria-hidden="true"></div><canvas id="floorShadow" width="402" height="874" aria-hidden="true"></canvas><canvas id="floorLight" width="402" height="874" aria-hidden="true"></canvas>
