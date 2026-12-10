@@ -1392,20 +1392,6 @@ st.animation.onfinish=()=>{if(states.get(el)!==st)return;el.hidden=!open;st.anim
 #analysisUI .xa-body{letter-spacing:0}
 #stage[data-input=pointer] :is(button,[role=button],[role=slider],[tabindex]):focus-visible{outline:none!important;box-shadow:none}
 @media(prefers-reduced-motion:reduce){#exploreUI #xePositionLayer .xe-position-marker svg>circle:first-child{transition:none}}
-</style><style id="ipad-webkit-glass">
-@supports (zoom:1) and (-webkit-backdrop-filter:blur(1px)) {
-  @media (hover:none) and (pointer:coarse) and (min-width:768px) {
-    /* Keep the 402x874 layout while avoiding transformed glass layers in iPad Safari. */
-    #stage {
-      left:50%;
-      top:50%;
-      margin-left:-201px;
-      margin-top:-437px;
-      transform:none;
-      zoom:var(--fit);
-    }
-  }
-}
 </style></head>
 <body><main id="viewport" aria-label="xera exhibition prototype"><section id="stage" data-mode="home" aria-label="Home">
 <div class="background"></div><div class="scene-shade" aria-hidden="true"></div><canvas id="floorShadow" width="402" height="874" aria-hidden="true"></canvas><canvas id="floorLight" width="402" height="874" aria-hidden="true"></canvas>
@@ -2810,7 +2796,7 @@ for(const event of ['pointerdown','pointerup','pointermove','wheel','keydown'])d
  }
  function leave(){
   if(!active)return;
-  active=false;serial++;clearTimeout(exitTimer);delete stage.dataset.archiveExiting;restoreHome();ui.setAttribute('aria-hidden','true');closeMenu();search.hidden=true;search.blur();if(query){query='';search.value='';archiveDirty=true;}$('archiveDetails').hidden=true;collapse(false);if(titleAnim){titleAnim.cancel();titleAnim=null;}
+  active=false;serial++;clearTimeout(exitTimer);delete stage.dataset.archiveExiting;restoreHome();stage.setAttribute('aria-label',mode==='home'?'Home':'Immersive view');ui.setAttribute('aria-hidden','true');closeMenu();search.hidden=true;search.blur();if(query){query='';search.value='';archiveDirty=true;}$('archiveDetails').hidden=true;collapse(false);if(titleAnim){titleAnim.cancel();titleAnim=null;}
   // Only Home's established state is restored; no Archive style applies outside this tab.
  }
  new MutationObserver(()=>{if(stage.dataset.nav==='Archive')enter();else leave();}).observe(stage,{attributes:true,attributeFilter:['data-nav']});
@@ -4544,4 +4530,17 @@ new MutationObserver(sync).observe(st,{attributes:true,attributeFilter:['data-na
 #stage[data-xera-return=Home]>.featured.xera-card-morph>.xera-flight-glass-tint{z-index:-1;}
 #xeraGreeting{width:max-content;height:28px;white-space:nowrap;}
 #stage[data-xera-return=Home]>.featured.xera-card-morph>.fixed-feature-panel{backdrop-filter:blur(36px)!important;-webkit-backdrop-filter:blur(36px)!important;}
-</style></body></html>
+</style><style id="v247-rounded-label-glass">
+/* Single optical surface per mineral name. Preserve the authored 12px radius,
+   original fill, blur, positioning and typography; no overflowing pseudo layer. */
+#archiveGrid .archive-name,#exploreUI .xe-record-card .xe-record-name{
+ background:var(--xera-label-edge-fill,var(--xera-white-8))!important;
+ backdrop-filter:var(--xera-label-edge-filter,var(--xera-surface-filter))!important;
+ -webkit-backdrop-filter:var(--xera-label-edge-filter,var(--xera-surface-filter))!important;
+ border-radius:12px!important;overflow:hidden!important;
+ clip-path:inset(0 round 12px);-webkit-clip-path:inset(0 round 12px);
+ isolation:auto;box-shadow:none!important;
+}
+#archiveGrid .archive-name::before,#exploreUI .xe-record-card .xe-record-name::before{content:none!important;display:none!important;}
+</style>
+</body></html>
